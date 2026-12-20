@@ -26,6 +26,18 @@
       },
       "versions": [
         {
+          "version": "2.5.4-dsh.6",
+          "publishTimestamp": 1797764500,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/MaizioO123/dsh-whale-musume",
+            "commit": "2fd2885fce117e3462acf69464b354f92fbfae23"
+          },
+          "engines": {
+            "dsh": ">=0.1.0-rc.6 <0.3.0-0 || >=0.3.0-rc.4 <0.3.1-0"
+          }
+        },
+        {
           "version": "2.5.4-dsh.5",
           "publishTimestamp": 1797764200,
           "source": {
