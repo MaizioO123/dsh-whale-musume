@@ -2629,6 +2629,7 @@
     var signals = holdSignals(collectSignals(), now);
     var computed = core.computeState(memory.state, signals, now, Math.random);
     render(computed);
+    workSpeechTick(computed, view, now);
     weatherFxReconcile(computed);
     if (readPref("pet")) idleChatTick(now);
     refreshBalance(now);
@@ -3203,6 +3204,18 @@
     if (state === "success") return say("work", "success");
     return "";
   }
+
+  /* DSH 0.3.0：[data-chat-running] 在整轮期间一直存在，computed.state 会长期停在 tool；
+     原来的台词只在状态切换时尝试（render 内三处）。持续工作期间按同一冷却窗口再尝试，
+     恢复「话痨 15–40 秒 / 安静 90–240 秒」的工作台词节奏。 */
+  function workSpeechTick(computed, view, now) {
+    if (view !== "workbench" || !readPref("chat")) return "";
+    if (!computed || (computed.state !== "tool" && computed.state !== "thinking")) return "";
+    if (!workSpeechAllowed(now, workSpeechMode())) return "";
+    var line = pickWorkSpeechLine(computed.state);
+    if (line) showChatLine(line);
+    return line || "";
+  }
 
   /* ---------- idle chat scheduler (5-8 min, context-aware) ---------- */
   var IDLE_CHAT_MIN = 5 * 60000;

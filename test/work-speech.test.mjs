@@ -128,3 +128,37 @@ test("render 里三处工作态台词全部经过冷却闸门（防止有人再�
   const ungated = /if \(view === "workbench"\) \{\s*\n\s*var [a-z]Line = say\("work"/.test(source);
   assert.equal(ungated, false, "不允许再出现不过闸门的 say(\"work\", ...)");
 });
+
+test("workSpeechTick：持续 tool 状态在冷却窗口到点后会再次弹出工作台词", () => {
+  const calls = [];
+  const factory = new Function(
+    "readPref", "readPrefText", "latestTaskTopic", "core", "say", "memory", "recentLines", "showChatLine",
+    region + "\nreturn { workSpeechTick, workSpeech };"
+  );
+  const api = factory(() => true, () => "chatty", () => "general", { pickDialogueAvoidRecent: () => "" }, () => "work-line", {}, [], (line) => calls.push(line));
+  const now = 2_000_000;
+  assert.equal(api.workSpeechTick({ state: "tool" }, "workbench", now), "work-line");
+  assert.equal(api.workSpeechTick({ state: "tool" }, "workbench", now + 1000), "", "冷却窗口内不重复");
+  assert.equal(calls.length, 1);
+  assert.equal(api.workSpeechTick({ state: "tool" }, "workbench", now + 41_000), "work-line", "窗口到点后持续工作中会再次冒泡");
+  assert.equal(calls.length, 2);
+});
+
+test("workSpeechTick：非工作态、非工作台或气泡关闭时不取词", () => {
+  const calls = [];
+  const factory = new Function(
+    "readPref", "readPrefText", "latestTaskTopic", "core", "say", "memory", "recentLines", "showChatLine",
+    region + "\nreturn { workSpeechTick, workSpeech };"
+  );
+  const api = factory(() => true, () => "chatty", () => "general", { pickDialogueAvoidRecent: () => "" }, () => "work-line", {}, [], (line) => calls.push(line));
+  assert.equal(api.workSpeechTick({ state: "idle" }, "workbench", 1000), "");
+  assert.equal(api.workSpeechTick({ state: "success" }, "workbench", 1000), "");
+  assert.equal(api.workSpeechTick({ state: "tool" }, "home", 1000), "");
+  const off = factory(() => false, () => "chatty", () => "general", { pickDialogueAvoidRecent: () => "" }, () => "work-line", {}, [], (line) => calls.push(line));
+  assert.equal(off.workSpeechTick({ state: "tool" }, "workbench", 1000), "");
+  assert.equal(calls.length, 0);
+});
+
+test("reconcile 在 render 之后调用 workSpeechTick（持续工作态也能冒泡）", () => {
+  assert.match(source, /render\(computed\);\r?\n    workSpeechTick\(computed, view, now\);/);
+});
