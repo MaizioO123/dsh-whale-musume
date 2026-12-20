@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.5.4-dsh.3 (2026-12-20) · 修复工作中「按工具类型细分姿态」失效
+
+- 修复 `detectToolPose()` 在 DSH 0.3.0 上永远回退到通用 running 姿势的问题：优先读取真正活跃的工具卡 `[data-tool][data-state="running"|"preparing"]`，并把 `data-tool` 的工具名一起参与匹配。之前它用旧选择器匹配到的是 0.3.0 的空 spinner / 会话面板按钮，文本为空，所以永远识别不到工具类型。
+- 补上 DSH 0.3.0 工具名关键词（`pwsh`、`read` 等）；旧宿主选择器保留为回退。
+- 新增 `test/tool-pose.test.mjs` 回归测试。
+- 实测（DSH 0.3.0-rc.4）：0.3.0 工具卡均为 `[data-tool][data-state]`，当前 pwsh → `work-slack-phone`、apply_patch/write/edit → `work-meeting`、grep/glob → `work-idea` 等不再固定 running。
+
 ## v2.5.4-dsh.2 (2026-12-20) · 插件索引 / 一键更新支持
 
 - 新增仓库根目录 `index.json` 插件索引：在 DSH「发现」页添加索引后，从 Git 安装的版本可由索引显示并一键更新。

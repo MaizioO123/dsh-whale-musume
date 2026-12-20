@@ -2378,7 +2378,7 @@
     { id: "debug", pose: "work-debug", words: ["debug", "traceback", "报错", "修 bug", "fix bug"] },
     { id: "search", pose: "work-idea", words: ["search", "grep", "glob", "ripgrep", "搜索", "查找"] },
     { id: "write", pose: "work-meeting", words: ["write", "edit", "patch", "写入", "编辑", "修改文件"] },
-    { id: "bash", pose: "work-slack-phone", words: ["bash", "shell", "terminal", "npm ", "pnpm ", "git ", "命令"] },
+    { id: "bash", pose: "work-slack-phone", words: ["bash", "shell", "terminal", "npm ", "pnpm ", "git ", "命令", "pwsh", "powershell"] },
     { id: "review", pose: "work-review", words: ["review", "diff", "评审", "审查"] },
     { id: "plan", pose: "work-idea", words: ["plan", "todo", "计划"] }
   ]);
@@ -2390,22 +2390,33 @@
   function detectToolPose() {
     if (!toolPoseEnabled()) return "";
     try {
-      var nodes = doc.querySelectorAll('[data-role="tool"], [data-tool="true"], [data-tool-card="true"], [data-running], [data-state="ongoing"]');
+      /* DSH 0.2.x/0.3.x: 活跃工具卡就是 [data-tool][data-state="running|preparing"]，
+         属性值是工具名（如 pwsh / edit / grep）。0.3.0 的会话面板按钮也带
+         [data-running]、运行状态点带 [data-state="ongoing"]，旧选择器会把它们误当
+         工具卡（取到空文本后永远回落 running）。先只看真正活跃的工具卡。 */
+      var active = doc.querySelectorAll('[data-tool][data-state="running"], [data-tool][data-state="preparing"]');
+      var nodes = active && active.length
+        ? active
+        : doc.querySelectorAll('[data-role="tool"], [data-tool="true"], [data-tool-card="true"], [data-running], [data-state="ongoing"]');
       if (!nodes || !nodes.length) return "";
-      /* 取最后一个：通常是最新的那个工具 */
-      var node = nodes[nodes.length - 1];
-      var text = String(node.textContent || "").toLowerCase();
-      if (text.length < 2 || text.length > 4000) return "";
-      for (var i = 0; i < TOOL_POSES.length; i += 1) {
-        var entry = TOOL_POSES[i];
-        for (var j = 0; j < entry.words.length; j += 1) {
-          if (text.indexOf(entry.words[j]) !== -1) return entry.pose;
+      for (var k = nodes.length - 1; k >= 0; k -= 1) {
+        var node = nodes[k];
+        var toolName = node.getAttribute ? String(node.getAttribute("data-tool") || "") : "";
+        var text = (toolName ? toolName + " " : "") + String(node.textContent || "");
+        text = text.toLowerCase();
+        if (text.length < 2 || text.length > 4000) continue;
+        for (var i = 0; i < TOOL_POSES.length; i += 1) {
+          var entry = TOOL_POSES[i];
+          for (var j = 0; j < entry.words.length; j += 1) {
+            if (text.indexOf(entry.words[j]) !== -1) return entry.pose;
+          }
         }
+        /* 最新的活跃工具卡识别不了就回落通用 running，不拿历史卡片或别的节点充数。 */
+        return "";
       }
     } catch (e) { /* ignore */ }
     return "";
   }
-
   function statePose(computed, view) {
     if (dragState && dragState.moved) return "pick-up";
     /* 忙时情绪让位：running 优先，仅点击互动专用的两个姿势可覆盖 */
