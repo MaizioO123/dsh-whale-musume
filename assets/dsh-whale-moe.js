@@ -690,8 +690,16 @@
         for (var i = 0; i < navs.length; i += 1) {
           if ((navs[i].textContent || "").trim() === "看板娘") { navs[i].click(); root.clearInterval(timer); return; }
         }
+      } else if (tries <= 15) {
+        /* 0.3.0 里 settings.trigger 槽位被账号菜单占据：点头像先打开账号菜单，
+           菜单里还有一项「设置」（role=menuitem），再点它才真正打开设置面板。 */
+        var rows = doc.querySelectorAll('button[role="menuitem"]');
+        for (var k = 0; k < rows.length; k += 1) {
+          var text = String(rows[k].textContent || "").replace(/\s+/g, " ").trim();
+          if (text.indexOf("设置") === 0 || text.indexOf("Settings") === 0) { rows[k].click(); break; }
+        }
       }
-      if (tries >= 25) root.clearInterval(timer);
+      if (tries >= 30) root.clearInterval(timer);
     }, 120);
   }
 
