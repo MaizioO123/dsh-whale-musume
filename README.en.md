@@ -28,6 +28,16 @@
 
 > **Community compatibility fork (unofficial)**: this repository is [@MaizioO123](https://github.com/MaizioO123)'s fork based on upstream [Sutera-Diffusus/dsh-whale-musume](https://github.com/Sutera-Diffusus/dsh-whale-musume) `v2.5.4` (MIT). It adds the DSH `0.3.0-rc.4` compatibility declaration and a live verification on top of 2.5.4. It is not an official upstream release; see [CHANGELOG](CHANGELOG.md) for the changes.
 
+### One-click update (optional)
+
+This repository ships a plugin index at `index.json`. Enable **Custom plugin indexes** under **Plugins → Experimental plugins** in DSH, then add this index URL under **Discover → Add index source**:
+
+```
+https://raw.githubusercontent.com/MaizioO123/dsh-whale-musume/main/index.json
+```
+
+Afterwards, a copy installed from a Git commit of this repository shows an **Update** button on the Discover page when the index has a newer version; it updates to the new pinned commit in one click.
+
 ## Why this one
 
 Most desktop pets are either just an animated picture, or they steal your attention while you work. Three hard rules here:

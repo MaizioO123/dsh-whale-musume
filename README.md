@@ -28,6 +28,16 @@
 
 > **社区兼容性分支（非官方）**：本仓库是 [@MaizioO123](https://github.com/MaizioO123) 的 fork，基于上游 [Sutera-Diffusus/dsh-whale-musume](https://github.com/Sutera-Diffusus/dsh-whale-musume) `v2.5.4`（MIT）。本分支在 2.5.4 基础上补充了 DSH `0.3.0-rc.4` 的兼容声明并做了实机验证，非上游官方发布；改动见 [CHANGELOG](CHANGELOG.md)。
 
+### 一键更新（可选）
+
+本仓库根目录自带插件索引 `index.json`。在 DSH 的「插件 → 实验性插件」里开启「自定义插件索引」后，到「发现 → 添加索引源」填入：
+
+```
+https://raw.githubusercontent.com/MaizioO123/dsh-whale-musume/main/index.json
+```
+
+之后，从本仓库 Git 提交安装的版本如果落后于索引中的版本，「发现」页会显示**更新**按钮，点击即可一键更新到新的固定 commit。
+
 ## 为什么是鲸鱼娘
 
 大部分桌宠要么只是「会动的图」，要么会在你专注时抢注意力。鲸鱼娘的三条硬规则：

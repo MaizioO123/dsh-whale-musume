@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "title": {
+    "en": "dsh-whale-musume community compatibility fork",
+    "zh": "dsh-whale-musume 社区兼容分支"
+  },
+  "description": {
+    "en": "Plugin index for the community fork of dsh-whale-musume with DSH 0.3.0-rc.4 support.",
+    "zh": "dsh-whale-musume 社区兼容分支的插件索引，支持 DSH 0.3.0-rc.4。"
+  },
+  "plugins": [
+    {
+      "name": "dsh-whale-musume",
+      "title": {
+        "en": "Whale Girl (community 0.3.0 compat fork)",
+        "zh": "鲸鱼娘（社区 0.3.0 兼容分支）"
+      },
+      "description": {
+        "en": "Quiet desktop-pet mascot for DeepSeek Harness. Community fork adding DSH 0.3.0-rc.4 compatibility.",
+        "zh": "DeepSeek Harness 的桌宠看板娘。社区分支，补充 DSH 0.3.0-rc.4 兼容。"
+      },
+      "author": "MaizioO123 (fork of Sutera-Diffusus/dsh-whale-musume)",
+      "homepage": "https://github.com/MaizioO123/dsh-whale-musume#readme",
+      "repository": {
+        "url": "https://github.com/MaizioO123/dsh-whale-musume"
+      },
+      "versions": [
+        {
+          "version": "2.5.4-dsh.1",
+          "publishTimestamp": 1797762899,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/MaizioO123/dsh-whale-musume",
+            "commit": "330fa815e66f1fc76a3ef0a886427b5a01ec9f8c"
+          },
+          "engines": {
+            "dsh": ">=0.1.0-rc.6 <0.3.0-0 || >=0.3.0-rc.4 <0.3.1-0"
+          }
+        }
+      ]
+    }
+  ]
+}
