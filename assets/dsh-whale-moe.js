@@ -671,6 +671,30 @@
     return { left: Math.round(left), top: Math.round(top) };
   }
 
+  /* DSH 0.3.0 的设置面板改为左侧导航：点设置入口后默认停在第一项（通用）。
+     点完入口再找导航里的「看板娘」按钮点一下，才能直接落到本插件的设置页。 */
+  function openMascotSettings() {
+    var btn = doc.querySelector('[data-slot="sidebar.settings"] button');
+    if (!btn) {
+      var trigger = doc.querySelector('[data-slot="settings.trigger"]');
+      btn = trigger && trigger.closest ? trigger.closest("button") : null;
+    }
+    if (!btn) btn = [...doc.querySelectorAll("button")].find(function (n) { return (n.textContent || "").trim() === "设置"; });
+    if (btn) btn.click();
+    var tries = 0;
+    var timer = root.setInterval(function () {
+      tries += 1;
+      var modal = doc.querySelector('[data-shortcut-modal="settings"]');
+      if (modal) {
+        var navs = modal.querySelectorAll("nav button");
+        for (var i = 0; i < navs.length; i += 1) {
+          if ((navs[i].textContent || "").trim() === "看板娘") { navs[i].click(); root.clearInterval(timer); return; }
+        }
+      }
+      if (tries >= 25) root.clearInterval(timer);
+    }, 120);
+  }
+
   function showContextMenu(x, y) {
     var old = doc.querySelector("[data-dsh-whale-context]");
     if (old) old.remove();
@@ -702,17 +726,7 @@
         reconcile();
       } },
       { label: "回到原位", action: function () { try { root.localStorage.removeItem("whale-moe:floatX"); root.localStorage.removeItem("whale-moe:floatY"); } catch (e) { /* ignore */ } reconcile(); } },
-      { label: "打开看板娘设置", action: function () {
-        /* DSH 新版设置入口是纯图标按钮(无文本),旧版是文本“设置”按钮:
-           按 结构 slot → settings.trigger 宿主按钮 → 文本兜底 的顺序查找。 */
-        var btn = doc.querySelector('[data-slot="sidebar.settings"] button');
-        if (!btn) {
-          var trigger = doc.querySelector('[data-slot="settings.trigger"]');
-          btn = trigger && trigger.closest ? trigger.closest("button") : null;
-        }
-        if (!btn) btn = [...doc.querySelectorAll("button")].find(function (n) { return (n.textContent || "").trim() === "设置"; });
-        if (btn) btn.click();
-      } },
+      { label: "打开看板娘设置", action: function () { openMascotSettings(); } },
       { label: "关闭菜单", action: function () { menu.remove(); } }
     );
     for (var i = 0; i < items.length; i += 1) {

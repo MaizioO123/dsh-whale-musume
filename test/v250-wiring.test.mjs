@@ -94,7 +94,7 @@ test("CSS：翻翻乐棋盘具备翻转/配对/暂停/结算与减弱动效样�
 });
 
 test("版本号与迁移 schema 对齐", () => {
-  assert.equal(pkg.version, "2.5.4-dsh.4");
+  assert.equal(pkg.version, "2.5.4-dsh.5");
   assert.equal(core.PORTABLE.SCHEMA, "dsh-whale-musume/save");
   assert.equal(core.PORTABLE.VERSION, 1);
 });
