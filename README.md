@@ -26,6 +26,8 @@
 
 ---
 
+> **社区兼容性分支（非官方）**：本仓库是 [@MaizioO123](https://github.com/MaizioO123) 的 fork，基于上游 [Sutera-Diffusus/dsh-whale-musume](https://github.com/Sutera-Diffusus/dsh-whale-musume) `v2.5.4`（MIT）。本分支在 2.5.4 基础上补充了 DSH `0.3.0-rc.4` 的兼容声明并做了实机验证，非上游官方发布；改动见 [CHANGELOG](CHANGELOG.md)。
+
 ## 为什么是鲸鱼娘
 
 大部分桌宠要么只是「会动的图」，要么会在你专注时抢注意力。鲸鱼娘的三条硬规则：
@@ -212,7 +214,8 @@ window.__dshWhaleMoeDebug                                      // state 非 "hid
 | **DeepSeek Harness 桌面端** `0.2.0-rc.2` | ✅ 已实测 | 那个构建的 GUI 默认 `127.0.0.1:19387`。安装/回滚见[0.2.0 部署手册](docs/desktop-0.2.0-rc.2-deploy.md) |
 | **DeepSeek Harness 桌面端 / Web** `0.2.1-rc.1`～`0.2.1-rc.5`、`0.2.2-rc.1` | ✅ 静态契约 | 对照上游 tag 的源码、本机 0.2.2-rc.1 `app.asar` 的 DOM 标记扫描与单元测试，**没有**在真实 Electron 里做视觉复跑。0.2.1 的桌面端端口改为系统分配（`--port 0`），不要再假设 `19387`。差分见[0.2.1 契约](docs/desktop-0.2.1-rc.2-contract.md)与[部署差分](docs/desktop-0.2.1-rc.2-deploy.md)；2.5.1 的核对结论见[发布说明](docs/release-notes-v2.5.1.md) |
 | `0.2.0-rc.1`、`0.2.1-alpha.1`～`alpha.5`、`0.2.2-alpha.2` / `alpha.3`、未来的 `0.2.3`～`0.2.x` | ⚠️ 可装但不承诺 | 2.5.3 起 `engines.dsh` 已放行整条 0.2.x 线；这些版本没有逐版本实测，矩阵里标 `unknown`。装得上，但遇到行为问题请带 DSH 版本与日志反馈 |
-| **DSH `0.3.0` 起（含 alpha）** | ❌ 拒绝 | 大版本契约未核对，门禁保持在 `<0.3.0-0`，不会被未来 alpha 自动放进来的 |
+| **DSH `0.3.0-rc.4`** | ✅ 已实测（社区修复） | 本分支在 Windows 桌面端 0.3.0-rc.4 实测：桌宠渲染、状态机、看板娘设置、静态资源路由正常。`engines.dsh` 放行 `>=0.3.0-rc.4 <0.3.1-0` |
+| `0.3.0-alpha.1`～`0.3.0-rc.3`、`0.3.1` 起 | ❌ 拒绝 | 未核对，门禁不放行 |
 | **旧版 Web profile**（DSH `0.1.x`） | ✅ 已实测 | `0.1.0-rc.6` 及以上；设置面板在 `0.1.1-rc.2` 实测。再早的 0.1.0 预发布没有 `dsh.bundle` 安装通道，不在支持范围 |
 | 其他 profile（headless / acp 等） | ➖ 无界面 | 没有浏览器界面，桌宠无处显示 |
 

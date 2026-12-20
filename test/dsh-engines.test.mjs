@@ -17,7 +17,7 @@ const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url),
 const presenter = readFileSync(new URL("../assets/dsh-whale-moe.js", import.meta.url), "utf8");
 const client = readFileSync(new URL("../lib/client.js", import.meta.url), "utf8");
 
-const RANGE = ">=0.1.0-rc.6 <0.3.0-0";
+const RANGE = ">=0.1.0-rc.6 <0.3.0-0 || >=0.3.0-rc.4 <0.3.1-0";
 
 /** @returns {{major:number,minor:number,patch:number,pre:string[]|null}|null} */
 function parse(version) {
@@ -79,8 +79,8 @@ function satisfies(version, range) {
   });
 }
 
-test("package 版本是 2.5.4，且 engines.dsh 是字符串范围", () => {
-  assert.equal(pkg.version, "2.5.4");
+test("package 版本是 2.5.4-dsh.1，且 engines.dsh 是字符串范围", () => {
+  assert.equal(pkg.version, "2.5.4-dsh.1");
   assert.equal(typeof pkg.engines?.dsh, "string", "engines.dsh 不是字符串时，0.2.1 会把整个清单判为格式错误并拒绝安装");
   assert.equal(pkg.engines.dsh, RANGE);
   assert.equal(pkg.dsh.client.platform, "web");
@@ -105,11 +105,12 @@ test("dshReleases 保留旧矩阵，补 0.2.0-rc.1 与 0.2.1 alpha 的 unknown�
   assert.equal(releases["0.2.2-alpha.2"], "unknown");
   assert.equal(releases["0.2.2-alpha.3"], "unknown");
   assert.equal(releases["0.2.2-rc.1"], "compatible");
+  assert.equal(releases["0.3.0-rc.4"], "compatible");
   assert.match(pkg.dsh.compatibility.note, /尚未在真实 Electron/);
-  assert.match(pkg.dsh.compatibility.note, /0\.3\.0 起仍拒绝/);
+  assert.match(pkg.dsh.compatibility.note, /0\.3\.0-rc\.4/);
 });
 
-test("engines.dsh 放行 0.1.x（rc.6 起）与整个 0.2.x 版本线", () => {
+test("engines.dsh 放行 0.1.x（rc.6 起）、整个 0.2.x 版本线与 0.3.0-rc.4+", () => {
   for (const version of [
     "0.1.0-rc.6",
     "0.1.0",
@@ -139,16 +140,18 @@ test("engines.dsh 放行 0.1.x（rc.6 起）与整个 0.2.x 版本线", () => {
     "0.2.3-alpha.1",
     "0.2.3",
     "0.2.9",
+    "0.3.0-rc.4",
+    "0.3.0",
   ]) {
     assert.equal(satisfies(version, pkg.engines.dsh), true, `${version} 应被 engines.dsh 放行`);
   }
 });
 
-test("engines.dsh 拒绝 0.1.0-rc.6 之前与 0.3.0 起的未知线", () => {
+test("engines.dsh 拒绝 0.1.0-rc.6 之前、0.3.0-rc.4 之前与 0.3.1 起的未知线", () => {
   for (const version of [
     "0.1.0-rc.5",
     "0.3.0-alpha.1",
-    "0.3.0",
+    "0.3.0-rc.3",
     "0.3.1",
     "1.0.0",
   ]) {
