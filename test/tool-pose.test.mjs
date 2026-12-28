@@ -14,7 +14,8 @@ const code = source.slice(start, end);
 
 function makeDetect(doc, toolPosePref = null) {
   const root = { localStorage: { getItem: (key) => (key === "whale-moe:toolPose" ? toolPosePref : null) } };
-  return new Function("root", "doc", code + "\nreturn detectToolPose;")(root, doc);
+  const activeTool = source.split(/\r?\n/).find(l => l.trim().startsWith("var ACTIVE_TOOL ="));
+  return new Function("root", "doc", "isVisible", activeTool + "\n" + code + "\nreturn detectToolPose;")(root, doc, () => true);
 }
 
 function el(tool, state, text) {

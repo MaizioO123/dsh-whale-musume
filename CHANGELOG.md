@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.5.5-dsh.1 (2026-12-28) · 适配 DSH 0.4.0-rc.1（合并上游兼容修复 72f1d50）
+
+- 合并上游社区 PR #48：`engines.dsh` 改为 `>=0.1.0-rc.6 <=0.4.0-rc.1`（includePrerelease），放行区间内的 `0.3.0-rc.4`、`0.3.0-rc.5`、`0.4.0-rc.1` 等版本，仍拒绝 `0.4.0` 正式版及后续版本。
+- 设置导航：`0.4.0-alpha.2` 起优先使用宿主 `settingsNavigation.open({ section: "mascot" })`；服务不可用时回退到账号菜单/旧版设置入口。
+- 工作状态：识别缺少 description 的 Bash / PowerShell 工具卡；识别折叠的 `data-program-call`；忽略 `[data-chat-running][data-holding]` 占位；工具名缺失时回退旧选择器。
+- 停止预加载不存在的 joy 立绘（消除 404）。
+- 保留本分支 `2.5.4-dsh.1`–`2.5.4-dsh.6` 的修复：持续工作台词、按工具类型细分姿态、账号菜单打开看板娘设置。
+- 合并基于上游 `72f1d506da8b59a6804ba1dc656c0febe622a28c`（`compat-v2.5.5-dsh-0.4.0-rc.1` / PR #48），版本号改为 `2.5.5-dsh.1`。
+
 ## v2.5.4-dsh.6 (2026-12-20) · 看板娘设置：先过账号菜单再选「看板娘」页
 
 - 修正 dsh.5：DSH 0.3.0 的 `settings.trigger` 槽位由账号菜单占据，点它先弹出账号菜单（设置 / 意见反馈 / 退出登录），并不会直接打开设置面板。

@@ -44,14 +44,17 @@
        DOM 里**（state 变成 ok/error/stopped，见 dsh-client-ui-tool:278），所以只能按
        状态取值匹配，不能用「存在 [data-tool]」当忙信号，否则历史卡片会把桌宠
        永久钉在工作态。活跃取值：running / preparing。
-     · 会话正在运行 = [data-chat-running]（仅运行时挂载），是最干净的活信号。
+     · 0.3.0-rc.4/5 折叠的程序调用只有 [data-program-call]；会话停止后
+       [data-chat-running] 还可能以 data-holding 占位。
      · 思考中的推理块 = [data-state="running"]（收尾会翻成 "ok"）。
      · 终端 = [data-terminal]（配 [data-running]），没有 data-slot="terminal"。
      · 出错 = [data-tool][data-state="error"] 或带 [data-error] 的输出块。
      旧选择器保留在同一 bank 里，只增不减，旧宿主（0.1.x）行为不受影响。 */
+  var ACTIVE_TOOL = '[data-tool][data-state="running"], [data-tool][data-state="preparing"]';
+  var ACTIVE_PROGRAM = '[data-program-call][data-state="running"], [data-program-call][data-state="preparing"]';
   var SIGNAL_BANKS = Object.freeze({
     thinking: ['[data-state="running"]', '[data-streaming]', '[aria-busy="true"]', '[data-status="pending"]', '[data-state="loading"]', '[data-slot="conversation.chat.node"] [class*="stream" i]'],
-    tool: ['[data-tool][data-state="running"]', '[data-tool][data-state="preparing"]', '[data-chat-running]', '[data-tool][data-state="ongoing"]', '[data-running]', '[data-state="ongoing"]', '[data-role="tool"]', '[data-tool="true"]', '[data-tool-card="true"]', '[data-status="running"]'],
+    tool: [ACTIVE_TOOL, ACTIVE_PROGRAM, '[data-chat-running]', '[data-tool][data-state="ongoing"]', '[data-running]', '[data-state="ongoing"]', '[data-role="tool"]', '[data-tool="true"]', '[data-tool-card="true"]', '[data-status="running"]'],
     error: ['[data-tool][data-state="error"]', '[data-error]', '[data-state="error"]:not([class*="turnErrorDot"])', '[data-status="error"]', '[aria-invalid="true"]'],
     success: ['[data-state="success"]', '[data-status="success"]'],
     code: ['pre', '[data-terminal]', '[data-slot="terminal"]', '[data-role="log"]'],
@@ -100,6 +103,7 @@
 
   function isVisible(node) {
     if (!node) return false;
+    if (node.hasAttribute && node.hasAttribute("data-chat-running") && node.hasAttribute("data-holding")) return false;
     if (typeof node.getBoundingClientRect !== "function") return true;
     var rect = node.getBoundingClientRect();
     if (rect.width <= 1 && rect.height <= 1) return false;
@@ -671,36 +675,37 @@
     return { left: Math.round(left), top: Math.round(top) };
   }
 
-  /* DSH 0.3.0 的设置面板改为左侧导航：点设置入口后默认停在第一项（通用）。
-     点完入口再找导航里的「看板娘」按钮点一下，才能直接落到本插件的设置页。 */
   function openMascotSettings() {
-    var btn = doc.querySelector('[data-slot="sidebar.settings"] button');
-    if (!btn) {
+    /* 宿主已接管导航时不再点击侧栏。旧版或独立脚本没有监听器，继续走原路径。 */
+    if (!root.dispatchEvent(new root.CustomEvent("dsh-whale-musume:open-settings", { cancelable: true }))) return;
+    var panel = '[data-shortcut-modal="settings"]';
+    var sidebar = doc.querySelector('[data-slot="sidebar.settings"]');
+    var launcher = sidebar && sidebar.querySelector('button[aria-haspopup="menu"]');
+    if (!doc.querySelector(panel)) {
+      /* rc.4/5 的账号菜单取代了直接打开设置的按钮。旧宿主仍走原入口。 */
       var trigger = doc.querySelector('[data-slot="settings.trigger"]');
-      btn = trigger && trigger.closest ? trigger.closest("button") : null;
+      var btn = launcher || (trigger && trigger.closest("button")) || (sidebar && sidebar.querySelector("button"));
+      if (!btn) btn = Array.from(doc.querySelectorAll("button")).find(function (n) { return (n.textContent || "").trim() === "设置"; });
+      if (!btn) return;
+      if (!launcher || launcher.getAttribute("aria-expanded") !== "true") btn.click();
     }
-    if (!btn) btn = [...doc.querySelectorAll("button")].find(function (n) { return (n.textContent || "").trim() === "设置"; });
-    if (btn) btn.click();
-    var tries = 0;
-    var timer = root.setInterval(function () {
-      tries += 1;
-      var modal = doc.querySelector('[data-shortcut-modal="settings"]');
-      if (modal) {
-        var navs = modal.querySelectorAll("nav button");
-        for (var i = 0; i < navs.length; i += 1) {
-          if ((navs[i].textContent || "").trim() === "看板娘") { navs[i].click(); root.clearInterval(timer); return; }
-        }
-      } else if (tries <= 15) {
-        /* 0.3.0 里 settings.trigger 槽位被账号菜单占据：点头像先打开账号菜单，
-           菜单里还有一项「设置」（role=menuitem），再点它才真正打开设置面板。 */
-        var rows = doc.querySelectorAll('button[role="menuitem"]');
-        for (var k = 0; k < rows.length; k += 1) {
-          var text = String(rows[k].textContent || "").replace(/\s+/g, " ").trim();
-          if (text.indexOf("设置") === 0 || text.indexOf("Settings") === 0) { rows[k].click(); break; }
-        }
+    /* 两层都是异步挂载的 portal。菜单按图标识别（不依赖语言），只选本插件的导航项。 */
+    var attempts = 0;
+    function advance() {
+      var dialog = doc.querySelector(panel);
+      if (dialog) {
+        var nav = dialog.querySelector("nav");
+        var section = nav && Array.from(nav.querySelectorAll("button")).find(function (n) { return n.textContent.trim() === "看板娘"; });
+        if (section) { section.click(); return; }
+      } else if (launcher && launcher.getAttribute("aria-expanded") === "true") {
+        var settings = Array.from(doc.querySelectorAll('[role="menuitem"]')).find(function (item) {
+          return item.querySelector('[data-icon="dsw-icon-settings-outline-regular"]');
+        });
+        if (settings) { settings.click(); launcher = null; }
       }
-      if (tries >= 30) root.clearInterval(timer);
-    }, 120);
+      if (++attempts < 30) root.requestAnimationFrame(advance);
+    }
+    root.requestAnimationFrame(advance);
   }
 
   function showContextMenu(x, y) {
@@ -734,7 +739,7 @@
         reconcile();
       } },
       { label: "回到原位", action: function () { try { root.localStorage.removeItem("whale-moe:floatX"); root.localStorage.removeItem("whale-moe:floatY"); } catch (e) { /* ignore */ } reconcile(); } },
-      { label: "打开看板娘设置", action: function () { openMascotSettings(); } },
+      { label: "打开看板娘设置", action: openMascotSettings },
       { label: "关闭菜单", action: function () { menu.remove(); } }
     );
     for (var i = 0; i < items.length; i += 1) {
@@ -2392,7 +2397,7 @@
      拖拽中显示“被拎起来”并交给 CSS 左右摇摆。 */
   /* ── 工具类型细分（v1.7.0）────────────────────────────────────────────
      复用已有的 work-* 立绘，把常见的工具动作映射到对应姿态。
-     只在确实读到工具卡片文本时切换；识别不了就回落到通用 running，
+     优先识别活动卡片的工具名，旧版才按卡片文本匹配；识别不了就回落到通用 running，
      绝不因为猜错而乱切姿势。可用设置面板的「工具细分」开关关闭。 */
   var TOOL_POSES = Object.freeze([
     { id: "deploy", pose: "work-deploy", words: ["deploy", "rollout", "发布", "上线"] },
@@ -2400,7 +2405,7 @@
     { id: "debug", pose: "work-debug", words: ["debug", "traceback", "报错", "修 bug", "fix bug"] },
     { id: "search", pose: "work-idea", words: ["search", "grep", "glob", "ripgrep", "搜索", "查找"] },
     { id: "write", pose: "work-meeting", words: ["write", "edit", "patch", "写入", "编辑", "修改文件"] },
-    { id: "bash", pose: "work-slack-phone", words: ["bash", "shell", "terminal", "npm ", "pnpm ", "git ", "命令", "pwsh", "powershell"] },
+    { id: "bash", pose: "work-slack-phone", words: ["bash", "pwsh", "powershell", "shell", "terminal", "npm ", "pnpm ", "git ", "命令"] },
     { id: "review", pose: "work-review", words: ["review", "diff", "评审", "审查"] },
     { id: "plan", pose: "work-idea", words: ["plan", "todo", "计划"] }
   ]);
@@ -2412,33 +2417,31 @@
   function detectToolPose() {
     if (!toolPoseEnabled()) return "";
     try {
-      /* DSH 0.2.x/0.3.x: 活跃工具卡就是 [data-tool][data-state="running|preparing"]，
-         属性值是工具名（如 pwsh / edit / grep）。0.3.0 的会话面板按钮也带
-         [data-running]、运行状态点带 [data-state="ongoing"]，旧选择器会把它们误当
-         工具卡（取到空文本后永远回落 running）。先只看真正活跃的工具卡。 */
-      var active = doc.querySelectorAll('[data-tool][data-state="running"], [data-tool][data-state="preparing"]');
-      var nodes = active && active.length
-        ? active
-        : doc.querySelectorAll('[data-role="tool"], [data-tool="true"], [data-tool-card="true"], [data-running], [data-state="ongoing"]');
-      if (!nodes || !nodes.length) return "";
-      for (var k = nodes.length - 1; k >= 0; k -= 1) {
-        var node = nodes[k];
-        var toolName = node.getAttribute ? String(node.getAttribute("data-tool") || "") : "";
-        var text = (toolName ? toolName + " " : "") + String(node.textContent || "");
-        text = text.toLowerCase();
-        if (text.length < 2 || text.length > 4000) continue;
-        for (var i = 0; i < TOOL_POSES.length; i += 1) {
-          var entry = TOOL_POSES[i];
-          for (var j = 0; j < entry.words.length; j += 1) {
-            if (text.indexOf(entry.words[j]) !== -1) return entry.pose;
-          }
+      /* rc.4 的 bash 和 rc.5 的 pwsh 均可省略描述；内层终端也有 data-running，
+         不能让空终端或已结束的历史卡片盖过真正的工具名。 */
+      var cards = doc.querySelectorAll(ACTIVE_TOOL);
+      var text = "";
+      for (var k = cards.length - 1; k >= 0; k -= 1) {
+        if (!isVisible(cards[k])) continue;
+        text = (cards[k].getAttribute("data-tool") || "").toLowerCase();
+        break;
+      }
+      if (!text || text === "true") {
+        var nodes = doc.querySelectorAll('[data-role="tool"], [data-tool="true"], [data-tool-card="true"], [data-running], [data-state="ongoing"]');
+        if (!nodes.length) return "";
+        text = String(nodes[nodes.length - 1].textContent || "").toLowerCase();
+      }
+      if (text.length < 2 || text.length > 4000) return "";
+      for (var i = 0; i < TOOL_POSES.length; i += 1) {
+        var entry = TOOL_POSES[i];
+        for (var j = 0; j < entry.words.length; j += 1) {
+          if (text.indexOf(entry.words[j]) !== -1) return entry.pose;
         }
-        /* 最新的活跃工具卡识别不了就回落通用 running，不拿历史卡片或别的节点充数。 */
-        return "";
       }
     } catch (e) { /* ignore */ }
     return "";
   }
+
   function statePose(computed, view) {
     if (dragState && dragState.moved) return "pick-up";
     /* 忙时情绪让位：running 优先，仅点击互动专用的两个姿势可覆盖 */
@@ -3364,7 +3367,7 @@
   var POSE_PRELOAD_EXTRA = [
     "work-deploy", "work-meeting", "work-review", "work-debug", "work-deadline",
     "work-boss", "work-slack-phone", "work-sleep", "work-idea", "work-celebrate",
-    "balance-low", "waiting", "curious", "blush", "eat", "joy"
+    "balance-low", "waiting", "curious", "blush", "eat"
   ];
   var preloadState = { core: false, rest: false, seen: null };
 
@@ -3861,7 +3864,7 @@
     else init();
   }
 
-  root.__dshWhaleMoeVersion = "2.5.4";
+  root.__dshWhaleMoeVersion = "2.5.5-dsh.1";
   root.__dshWhaleMoeDebug = { state: "boot", pose: null, line: "", view: "home" };
   /* 测试钩子（与 __dshWhaleMoeScheduleCalls 等计数器同性质）：让回归测试能直接喂
      mutation 记录给观察器回调，验证「自家变更不喂回 reconcile」。
