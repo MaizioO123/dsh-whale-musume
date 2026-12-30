@@ -15,7 +15,7 @@ const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url),
 const presenter = readFileSync(new URL("../assets/dsh-whale-moe.js", import.meta.url), "utf8");
 const client = readFileSync(new URL("../lib/client.js", import.meta.url), "utf8");
 
-const RANGE = ">=0.1.0-rc.6 <=0.4.0-rc.1";
+const RANGE = ">=0.1.0-rc.6 <=0.4.0-rc.2";
 
 /** @returns {{major:number,minor:number,patch:number,pre:string[]|null}|null} */
 function parse(version) {
@@ -71,8 +71,8 @@ function satisfies(version, range) {
   return lower !== null && upper !== null && lower >= 0 && upper <= 0;
 }
 
-test("package 版本是 2.5.5-dsh.1，且 engines.dsh 是闭区间字符串范围", () => {
-  assert.equal(pkg.version, "2.5.5-dsh.1");
+test("package 版本是 2.5.5-dsh.2，且 engines.dsh 是闭区间字符串范围", () => {
+  assert.equal(pkg.version, "2.5.5-dsh.2");
   assert.equal(typeof pkg.engines?.dsh, "string", "engines.dsh 不是字符串时，0.2.1 会把整个清单判为格式错误并拒绝安装");
   assert.equal(pkg.engines.dsh, RANGE);
   assert.equal(pkg.dsh.client.platform, "web");
@@ -100,13 +100,13 @@ test("dshReleases 保留旧矩阵，补 0.2.0-rc.1 与 0.2.1 alpha 的 unknown�
   assert.match(pkg.dsh.compatibility.note, /尚未在真实 Electron/);
 });
 
-test("0.2.2-rc.2 至 0.4.0-rc.1 的官方标签均在安装范围和兼容矩阵内", () => {
+test("0.2.2-rc.2 至 0.4.0-rc.2 的官方标签均在安装范围和兼容矩阵内", () => {
   const releases = pkg.dsh.compatibility.dshReleases;
   for (const version of [
     "0.2.2-rc.2", "0.2.2-rc.3", "0.2.2-rc.4", "0.2.2-rc.5",
     "0.2.3-alpha.1", "0.2.3-alpha.2", "0.2.3-alpha.3", "0.2.3-alpha.4",
     "0.3.0-alpha.1", "0.3.0-rc.1", "0.3.0-rc.2", "0.3.0-rc.3", "0.3.0-rc.4", "0.3.0-rc.5",
-    "0.4.0-alpha.1", "0.4.0-alpha.2", "0.4.0-alpha.3", "0.4.0-rc.1",
+    "0.4.0-alpha.1", "0.4.0-alpha.2", "0.4.0-alpha.3", "0.4.0-rc.1", "0.4.0-rc.2",
   ]) {
     assert.equal(satisfies(version, pkg.engines.dsh), true, version);
     assert.equal(releases[version], "compatible", version);
@@ -149,13 +149,12 @@ test("engines.dsh 放行 0.1.x（rc.6 起）与整个 0.2.x 版本线", () => {
 });
 
 test("engines.dsh 连续覆盖两个边界之间的版本，并拒绝超出范围的预发布版和正式版", () => {
-  for (const version of ["0.3.0-rc.6", "0.3.0", "0.3.1", "0.4.0-beta.1", "0.4.0-rc.0"]) {
+  for (const version of ["0.3.0-rc.6", "0.3.0", "0.3.1", "0.4.0-beta.1", "0.4.0-rc.0", "0.4.0-rc.1.1", "0.4.0-rc.2"]) {
     assert.equal(satisfies(version, pkg.engines.dsh), true, version);
   }
   for (const version of [
     "0.1.0-rc.5",
-    "0.4.0-rc.1.1",
-    "0.4.0-rc.2",
+    "0.4.0-rc.3",
     "0.4.0-rc.10",
     "0.4.0",
     "0.4.1-alpha.1",

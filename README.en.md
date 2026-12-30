@@ -26,7 +26,7 @@
 
 ---
 
-> **Community compatibility fork (unofficial)**: this repository is [@MaizioO123](https://github.com/MaizioO123)'s fork based on upstream [Sutera-Diffusus/dsh-whale-musume](https://github.com/Sutera-Diffusus/dsh-whale-musume) `v2.5.4` (MIT), merged with upstream community compatibility PR #48 (`72f1d50`). It adds verified DSH `0.3.0-rc.4` and `0.4.0-rc.1` compatibility and is not an official upstream release; see [CHANGELOG](CHANGELOG.md).
+> **Community compatibility fork (unofficial)**: this repository is [@MaizioO123](https://github.com/MaizioO123)'s fork based on upstream [Sutera-Diffusus/dsh-whale-musume](https://github.com/Sutera-Diffusus/dsh-whale-musume) `v2.5.4` (MIT), merged with upstream community compatibility PR #48 (`72f1d50`). It adds verified DSH `0.3.0-rc.4`, `0.4.0-rc.1` and `0.4.0-rc.2` compatibility and is not an official upstream release; see [CHANGELOG](CHANGELOG.md).
 
 ### One-click update (optional)
 
@@ -224,9 +224,9 @@ More: [interaction board](docs/images/actions-board.png) · [new artwork board](
 | **DeepSeek Harness Desktop** `0.2.0-rc.2` | ✅ tested | That build's GUI defaulted to `127.0.0.1:19387`. Install and rollback: [0.2.0 deploy guide](docs/desktop-0.2.0-rc.2-deploy.md) |
 | **DeepSeek Harness Desktop / Web** `0.2.1-rc.1`–`0.2.1-rc.5`, `0.2.2-rc.1` | ✅ static contract | Checked against upstream tags, a DOM-marker scan of the local `0.2.2-rc.1` `app.asar`, and the unit tests. **Not** re-run visually inside Electron. Desktop 0.2.1 binds with `--port 0` (OS-assigned); do not assume `19387`. See the [0.2.1 contract](docs/desktop-0.2.1-rc.2-contract.md), [deploy delta](docs/desktop-0.2.1-rc.2-deploy.md) and the [v2.5.1 notes](docs/release-notes-v2.5.1.md) |
 | `0.2.2-rc.2`–`rc.5`, `0.2.3-alpha.1`–`alpha.4`, `0.3.0-alpha.1`, `0.3.0-rc.1`–`rc.3`, `0.4.0-alpha.1`–`alpha.3` | ✅ source checked | Checked plugin loading, asset routes, settings and activity markers in the upstream tags. Not run individually |
-| **DeepSeek Harness Desktop / Web** `0.3.0-rc.4`, `0.3.0-rc.5`, `0.4.0-rc.1` | ✅ tested | Verified installation, sprites, context-menu navigation and simulated tool cards in isolated Web profiles; also re-verified in Windows Desktop 0.4.0-rc.1 (installation, mascot rendering, context menu). Uses native settings navigation when available since `0.4.0-alpha.2`, with a sidebar fallback |
-| Other versions in range | ⚠️ installable | `engines.dsh` accepts `0.1.0-rc.6` through `0.4.0-rc.1`, including both endpoints and intervening prereleases. Not all versions were individually tested |
-| Above `0.4.0-rc.1` | ❌ refused | Excludes `0.4.0-rc.2`, stable `0.4.0` and later releases |
+| **DeepSeek Harness Desktop / Web** `0.3.0-rc.4`, `0.3.0-rc.5`, `0.4.0-rc.1`, `0.4.0-rc.2` | ✅ tested | Verified installation, sprites, context-menu navigation and simulated tool cards in isolated Web profiles; also re-verified in Windows Desktop 0.4.0-rc.1 and 0.4.0-rc.2 (installation, mascot rendering, context menu). Uses native settings navigation when available since `0.4.0-alpha.2`, with a sidebar fallback |
+| Other versions in range | ⚠️ installable | `engines.dsh` accepts `0.1.0-rc.6` through `0.4.0-rc.2`, including both endpoints and intervening prereleases. Not all versions were individually tested |
+| Above `0.4.0-rc.2` | ❌ refused | Excludes `0.4.0-rc.3` and later prereleases, stable `0.4.0` and later releases |
 | **Legacy web profile** (DSH `0.1.x`) | ✅ tested | `0.1.0-rc.6` and newer; the settings panel is verified on `0.1.1-rc.2`. Earlier 0.1.0 prereleases have no `dsh.bundle` install path and are out of scope |
 | Other profiles (headless / acp, …) | ➖ no UI | There is no browser surface, so there is nowhere to show a pet |
 
@@ -369,6 +369,7 @@ node scripts/apply-theme.mjs --rollback "<backup dir>"
 
 | Version | Date | Theme | Highlights | Links |
 |---|---|---|---|---|
+| **v2.5.5-dsh.2** | 2026-12-30 | DSH through `0.4.0-rc.2` | Widen engine range and record rc.2 verification; no runtime code changes | [Changelog](CHANGELOG.md) |
 | **v2.5.5-dsh.1** | 2026-12-28 | DSH through `0.4.0-rc.1` | Open Mascot settings via native navigation or the legacy menu, and recognize Bash / pwsh cards without descriptions and collapsed program calls | [Changelog](CHANGELOG.md) |
 | **v2.5.4** | 2026-12-17 | Speech cooldown, viewport effects and stability | Fix repeated lines, resize overlays and avoid observer feedback and stream crashes | [Release](https://github.com/Sutera-Diffusus/dsh-whale-musume/releases/tag/v2.5.4) |
 | **v2.5.3** | 2026-11-08 | Full 0.2.x compatibility | `engines.dsh` widened to `>=0.1.0-rc.6 <0.3.0-0`: 0.2.0-rc.1, the 0.2.1 / 0.2.2 alphas and the future 0.2.3 line install again; unverified releases are marked `unknown`; 0.3.0+ stays refused | [Release](https://github.com/Sutera-Diffusus/dsh-whale-musume/releases/tag/v2.5.3) · [Notes](docs/release-notes-v2.5.3.md) |

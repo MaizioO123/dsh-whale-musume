@@ -3864,7 +3864,7 @@
     else init();
   }
 
-  root.__dshWhaleMoeVersion = "2.5.5-dsh.1";
+  root.__dshWhaleMoeVersion = "2.5.5-dsh.2";
   root.__dshWhaleMoeDebug = { state: "boot", pose: null, line: "", view: "home" };
   /* 测试钩子（与 __dshWhaleMoeScheduleCalls 等计数器同性质）：让回归测试能直接喂
      mutation 记录给观察器回调，验证「自家变更不喂回 reconcile」。
